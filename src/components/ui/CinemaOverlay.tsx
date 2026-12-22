@@ -136,6 +136,9 @@ export const CinemaOverlay: React.FC<CinemaOverlayProps> = ({
                   <p className="text-[clamp(13px,1.25vw,19px)] font-semibold text-amber-200 cinema-text-shadow">
                     {DESK_2026.annualSong.title}{' '}
                     <span className="ml-2 font-mono text-[0.78em] font-normal text-amber-100/75">
+                      {DESK_2026.annualSong.artist}
+                    </span>{' '}
+                    <span className="ml-2 font-mono text-[0.78em] font-normal text-amber-100/75">
                       {DESK_2026.annualSong.playCountLabel}
                     </span>
                   </p>

@@ -120,19 +120,19 @@ export const DESK_2026: Desk2026Config = {
   },
 
   annualSong: {
-    title: '《夜航星 (Night Voyager)》',
-    artist: '不才 / 三体宇宙原声',
-    lyric: '「在无数个台灯亮起的深夜，耳机里总有一束光替我校准航向。」',
-    publicLyric: '「在无数个台灯亮起的深夜，耳机里总有一束光替我校准航向。」',
-    playCountLabel: '全年单曲循环 218 次',
+    title: '《爱在》',
+    artist: '方大同',
+    lyric: '「就算百步以外，总有爱在。」——《未来》2007',
+    publicLyric: '「就算百步以外，总有爱在。」——《未来》2007',
+    playCountLabel: '全年循环 218 次',
   },
 
   playlist: [
     {
       id: 'trk-1',
-      title: '夜航星',
-      artist: '不才',
-      lyric: '我是这耀眼的瞬间，是划过天边的刹那火焰',
+      title: '爱在',
+      artist: '方大同',
+      lyric: '就算百步以外总有爱在',
       playCount: '218次',
       publicSafe: true,
     },

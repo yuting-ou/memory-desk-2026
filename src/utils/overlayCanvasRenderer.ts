@@ -166,7 +166,7 @@ export function drawCinemaOverlayOnCanvas(
       if (item.extraVinyl) {
         const songY = baseY + 62 + lines.length * 38 + 38;
         drawShadowText(
-          `${DESK_2026.annualSong.title}  ·  ${DESK_2026.annualSong.playCountLabel}`,
+          `${DESK_2026.annualSong.title}  ·  ${DESK_2026.annualSong.artist}  ·  ${DESK_2026.annualSong.playCountLabel}`,
           anchorX,
           songY,
           '600 24px "PingFang SC", "Microsoft YaHei", sans-serif',
