@@ -14,6 +14,25 @@ public/photos/**/_private*
 public/bgm.mp3
 public/photos/album/aizai-2007-future.jpg
 
+# Real personal photos live here and stay local-only (the public repo must not ship them).
+# Remove these lines with `git rm --cached -r` if you ever want to publish a set.
+public/photos/wall/*.jpg
+public/photos/wall/*.jpeg
+public/photos/wall/*.png
+public/photos/wall/*.webp
+public/photos/daily/*.jpg
+public/photos/daily/*.jpeg
+public/photos/daily/*.png
+public/photos/daily/*.webp
+public/photos/travel/*.jpg
+public/photos/travel/*.jpeg
+public/photos/travel/*.png
+public/photos/travel/*.webp
+public/photos/work/*.jpg
+public/photos/work/*.jpeg
+public/photos/work/*.png
+public/photos/work/*.webp
+
 # OS & Editor Metadata
 .DS_Store
 Thumbs.db

@@ -111,7 +111,9 @@ export const PhotoWall: React.FC<PhotoWallProps> = React.memo(({ photos, onSelec
     if (count === 0) return [];
 
     const rand = createRng(202611);
-    const cols = count <= 24 ? 6 : 8;
+    // Column count adapts to the number of real photos: a 6-column grid with 8 photos
+    // leaves a half-empty row and oversized cards, so pick the grid that actually fits.
+    const cols = count <= 4 ? count : count <= 9 ? 4 : count <= 16 ? 5 : count <= 24 ? 6 : 8;
     const rows = Math.ceil(count / cols);
     const boardInnerW = 2.18;
     const boardInnerH = 1.24;
@@ -131,7 +133,9 @@ export const PhotoWall: React.FC<PhotoWallProps> = React.memo(({ photos, onSelec
 
       // Preserve natural aspect ratio strictly (never stretch!)
       const safeAspect = Math.max(0.58, Math.min(1.72, photo.aspect || 1));
-      const maxDim = count > 24 ? 0.185 : 0.21;
+      // Card size scales with the grid cell so photos always fit their slot without
+      // overlapping or spilling off the corkboard.
+      const maxDim = Math.min(cellW * 0.86, cellH * 0.82, count > 24 ? 0.185 : 0.21);
       let photoW: number;
       let photoH: number;
       if (safeAspect >= 1) {

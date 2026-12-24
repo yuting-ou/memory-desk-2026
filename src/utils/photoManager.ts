@@ -733,8 +733,19 @@ export async function loadPhotoCollection(): Promise<PhotoCollection> {
 }
 
 /**
- * Filter & seamlessly backfill a photo list to target slot count so enabling "抖音公开版"
- * never leaves empty holes on the corkboard, album, travel postcards, or monitor.
+ * Filter & seamlessly backfill a photo list so that enabling "抖音公开版" never leaves
+ * an empty hole where a private photo used to be.
+ *
+ * Rules:
+ *  - 朋友圈完整版 (publicSafeMode = false): show exactly the photos the user provided,
+ *    never duplicated, even when there are fewer than the suggested slot count.
+ *  - 抖音公开版: hide private photos and refill ONLY the slots they vacated, using safe
+ *    photos that are genuinely different from the one already on that slot. The result
+ *    never grows beyond the number of photos the user actually has.
+ *
+ * The slot targets (minSlots) describe the intended density of each surface, so they still
+ * decide how many photos fit before a surface starts thinning out — but they must never
+ * force the same photo to appear several times on the corkboard.
  */
 export function resolveVisiblePhotos(
   photos: LoadedPhoto[],
@@ -742,27 +753,50 @@ export function resolveVisiblePhotos(
   minSlots?: number,
 ): LoadedPhoto[] {
   if (photos.length === 0) return [];
-  const pool = publicSafeMode ? photos.filter((p) => p.publicSafe) : photos;
-  const effectivePool = pool.length > 0 ? pool : photos;
+
+  const safePool = publicSafeMode ? photos.filter((p) => p.publicSafe) : photos;
+  // If every photo is private, fall back to the full list so the scene is never empty.
+  const effectivePool = safePool.length > 0 ? safePool : photos;
   const targetLen = minSlots ?? photos.length;
 
-  if (!publicSafeMode && effectivePool.length >= targetLen) {
+  if (!publicSafeMode) {
+    // Full mode: never duplicate — show exactly what the user provided.
+    return photos.length >= targetLen ? photos.slice(0, targetLen) : photos;
+  }
+
+  // Public mode: if nothing was actually filtered out, show the safe photos as-is.
+  if (safePool.length >= photos.length) {
     return effectivePool.slice(0, targetLen);
   }
 
-  // Preserve original positions for safe photos and seamlessly backfill hidden slots
+  // Some photos were hidden. Keep every safe photo once, then refill the slots vacated
+  // by hidden photos with distinct safe photos — never exceeding the real photo count.
   const output: LoadedPhoto[] = [];
+  const usedIds = new Set<string>();
   let safeCursor = 0;
-  for (let i = 0; i < targetLen; i++) {
-    const candidate = photos[i % photos.length];
-    if (!publicSafeMode || candidate.publicSafe) {
-      output.push(candidate);
-    } else {
-      // Seamlessly backfill from safe pool (shifted so adjacent duplicates are avoided)
-      const replacement = effectivePool[(safeCursor * 3 + 1) % effectivePool.length];
-      safeCursor++;
-      output.push(replacement);
+
+  for (const photo of photos) {
+    if (photo.publicSafe) {
+      output.push(photo);
+      usedIds.add(photo.id);
     }
   }
+
+  const vacated = photos.length - output.length;
+  for (let i = 0; i < vacated && output.length < photos.length; i++) {
+    let replacement: LoadedPhoto | undefined;
+    for (let step = 0; step < effectivePool.length; step++) {
+      const candidate = effectivePool[(safeCursor + step) % effectivePool.length];
+      if (!usedIds.has(candidate.id)) {
+        replacement = candidate;
+        safeCursor = (safeCursor + step + 1) % effectivePool.length;
+        break;
+      }
+    }
+    if (!replacement) break; // no distinct safe photo left — accept the gap
+    usedIds.add(replacement.id);
+    output.push(replacement);
+  }
+
   return output;
 }

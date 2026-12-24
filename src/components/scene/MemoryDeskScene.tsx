@@ -51,7 +51,9 @@ export const MemoryDeskScene: React.FC<MemoryDeskSceneProps> = React.memo(
     onSelectStation,
     onCanvasReady,
   }) => {
-    // Resolve privacy-filtered + seamlessly backfilled photos for every desk zone
+    // Resolve privacy-filtered photos for every desk zone.
+    // Slot targets define the intended density of each surface, but never force duplication:
+    // with fewer real photos than the target, the scene shows exactly what the user provided.
     const visibleWall = useMemo(
       () => resolveVisiblePhotos(collection.wall, publicSafeMode, Math.min(30, Math.max(24, collection.wall.length))),
       [collection.wall, publicSafeMode],
