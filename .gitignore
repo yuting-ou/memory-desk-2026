@@ -33,6 +33,9 @@ public/photos/work/*.jpeg
 public/photos/work/*.png
 public/photos/work/*.webp
 
+# Untouched camera originals (kept for re-editing; not for the repo)
+originals-2026/
+
 # OS & Editor Metadata
 .DS_Store
 Thumbs.db
